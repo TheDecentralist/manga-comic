@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Tale of the Block Lords - Complete Manga</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #111827;
+            color: #ffffff;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+        
+        .container { max-width: 1200px; margin: 0 auto; }
+        
+        h1 {
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 1rem;
+            font-family: Georgia, serif;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #9CA3AF;
+            margin-bottom: 2rem;
+        }
+        
+        .page-container {
+            background: #1F2937;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .page-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-align: center;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #4B5563;
+            margin-bottom: 1.5rem;
+        }
+        
+        .panel-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+        
+        .panel {
+            border: 4px solid #000;
+            background: #fff;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .panel.wide { grid-column: span 2; height: 16rem; }
+        .panel.tall { height: 20rem; }
+        .panel.medium { height: 16rem; }
+        .panel.close { height: 16rem; }
+        .panel.interior { grid-column: span 2; height: 16rem; }
+        .panel.shadow { height: 16rem; }
+        .panel.street { grid-column: span 2; height: 12rem; }
+        .panel.dark { height: 12rem; }
+        .panel.round-table { grid-column: span 2; height: 14rem; }
+        .panel.emotional { grid-column: span 2; height: 16rem; }
+        .panel.night { height: 16rem; }
+        .panel.montage { height: 16rem; }
+        .panel.crowd { grid-column: span 2; height: 16rem; }
+        .panel.tower { height: 14rem; }
+        .panel.daylight { grid-column: span 2; height: 16rem; }
+        
+        .narration {
+            position: absolute;
+            top: 0.5rem;
+            left: 0.5rem;
+            right: 0.5rem;
+            background: #000;
+            color: #fff;
+            padding: 0.5rem;
+            font-size: 0.75rem;
+            font-style: italic;
+            font-family: Georgia, serif;
+            border: 2px solid #fff;
+            z-index: 10;
+        }
+        
+        .dialogue {
+            position: absolute;
+            background: #fff;
+            border: 2px solid #000;
+            border-radius: 9999px;
+            padding: 0.75rem;
+            font-size: 0.875rem;
+            font-weight: bold;
+            z-index: 10;
+            max-width: 80%;
+        }
+        
+        .dialogue.bottom { bottom: 1rem; left: 1rem; right: 1rem; }
+        .dialogue.top { bottom: 5rem; left: 1rem; right: 5rem; }
+        
+        .character-name {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: #6B7280;
+            margin-bottom: 0.25rem;
+        }
+        
+        .sfx {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000;
+            opacity: 0.8;
+            z-index: 10;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .nav-button {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            background: #2563EB;
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-size: 1rem;
+        }
+        
+        .nav-button:hover:not(:disabled) { background: #1D4ED8; }
+        .nav-button:disabled {
+            background: #4B5563;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+        
+        .nav-info { text-align: center; }
+        .nav-info p:first-child {
+            font-size: 1.25rem;
+            font-weight: bold;
+        }
+        .nav-info p:last-child {
+            font-size: 0.875rem;
+            color: #9CA3AF;
+        }
+        
+        .page-thumbnails {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 2rem;
+        }
+        
+        .thumb-button {
+            width: 3rem;
+            height: 3rem;
+            border-radius: 0.5rem;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-size: 1rem;
+        }
+        
+        .thumb-button.active {
+            background: #2563EB;
+            color: white;
+        }
+        
+        .thumb-button:not(.active) {
+            background: #374151;
+            color: #D1D5DB;
+        }
+        
+        .thumb-button:not(.active):hover { background: #4B5563; }
+        
+        .info-box {
+            margin-top: 2rem;
+            background: #1F2937;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            border: 2px solid #374151;
+        }
+        
+        .info-box h3 {
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin-bottom: 0.75rem;
+        }
+        
+        .info-box p {
+            color: #D1D5DB;
+            margin-bottom: 0.5rem;
+            line-height: 1.6;
+        }
+        
+        .info-box .note {
+            font-size: 0.875rem;
+            color: #9CA3AF;
+            font-style: italic;
+            margin-top: 1rem;
+        }
+        
+        svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>The Tale of the Block Lords</h1>
+        <p class="subtitle">A Complete Manga Tale of Corruption and Liberation</p>
+        
+        <div class="page-container">
+            <h2 class="page-title" id="pageTitle">Page 1 - The Peaceful City by the Sea</h2>
+            <div class="panel-grid" id="panelGrid"></div>
+        </div>
+        
+        <div class="navigation">
+            <button class="nav-button" id="prevBtn" onclick="changePage(-1)">
+                <span>←</span>
+                <span>Previous</span>
+            </button>
+            
+            <div class="nav-info">
+                <p id="pageNumber">Page 1 of 10</p>
+                <p id="arcName">Arc 1: Innocence</p>
+            </div>
+            
+            <button class="nav-button" id="nextBtn" onclick="changePage(1)">
+                <span>Next</span>
+                <span>→</span>
+            </button>
+        </div>
+        
+        <div class="page-thumbnails" id="thumbnails"></div>
+        
+        <div class="info-box">
+            <h3>About This Story</h3>
+            <p><strong>The Tale of the Block Lords</strong> is an allegorical manga about corruption, greed, and the power of collective action. This complete version contains all six story arcs (Pages 1-10) from the peaceful beginning through the villainous pact, to the people's liberation and Mira's triumph as the Keeper of the Commons.</p>
+            <p class="note">Characters follow traditional manga styling with expressive eyes, dynamic poses, and symbolic visual elements representing their roles in the story.</p>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 0;
+        
+        const pages = [
+            {
+                title: "Page 1 - The Peaceful City by the Sea",
+                panels: [
+                    { type: "wide", narration: "Once upon a time, the City by the Sea was a place of peace.", scene: "cityscape" },
+                    { type: "medium", narration: "Each block was like a village, sixty families sharing wells, lanterns, and roads.", scene: "community" },
+                    { type: "close", narration: "Life was simple, and enough for all.", scene: "mira-child" }
+                ]
+            },
+            {
+                title: "Page 2 - The Chancellor's Idea",
+                panels: [
+                    { type: "interior", dialogue: { character: "Chancellor", text: "Why should the city give away water and light for free? Let us sell each block to the highest bidder!" }, scene: "council" },
+                    { type: "shadow", narration: "Thus began a pact of greed.", scene: "shadows" },
+                    { type: "close", sfx: "CLINK! SCRATCH!", scene: "exchange" }
+                ]
+            },
+            {
+                title: "Page 3 - The Rise of the BS Lords",
+                panels: [
+                    { type: "street", dialogue: { character: "BS Lord", text: "From now on, water, light, and roads are mine to manage!" }, scene: "proclamation" },
+                    { type: "medium", dialogue: { character: "Dweller", text: "We must pay... to drink?" }, scene: "tolls" },
+                    { type: "dark", narration: "The tolls had begun.", scene: "mira-fear" }
+                ]
+            },
+            {
+                title: "Page 4 - The Pact of Three Villains",
+                panels: [
+                    { type: "round-table", dialogue: { character: "Chancellor", text: "I sell the blocks, and my coffers grow." }, scene: "meeting" },
+                    { type: "close", dialogue: { character: "BS Lord", text: "I set the tolls, and my profits soar." }, scene: "goblet" },
+                    { type: "close", dialogue: { character: "Greedy Bank", text: "I lend the gold, and debt enslaves them all." }, scene: "banker" },
+                    { type: "wide", narration: "Together, they bound the City in chains.", scene: "monster" }
+                ]
+            },
+            {
+                title: "Page 5 - The Toll of Greed",
+                panels: [
+                    { type: "tall", narration: "With Density Permits, twelve hundred souls were crammed where sixty once lived.", scene: "crowded" },
+                    { type: "close", dialogue: { character: "Dweller", text: "Even the air feels taxed..." }, scene: "signs" },
+                    { type: "emotional", dialogue: [
+                        { character: "Mira", text: "Why must we leave our home?" },
+                        { character: "Parent", text: "Because we cannot pay their tolls, child." }
+                    ], scene: "eviction" }
+                ]
+            },
+            {
+                title: "Page 6 - Mira's Awakening",
+                panels: [
+                    { type: "night", narration: "From sorrow, resolve was born.", scene: "study" },
+                    { type: "montage", narration: "She listened, she learned, she gathered the people.", scene: "gathering" },
+                    { type: "crowd", dialogue: [
+                        { character: "Mira", text: "If we join together, no Lord can own our lives! Let us form the Guild of the Commons!" },
+                        { character: "Crowd", text: "Yes! Together!" }
+                    ], scene: "rally" }
+                ]
+            },
+            {
+                title: "Page 7 - The Villains React",
+                panels: [
+                    { type: "tower", dialogue: { character: "Chancellor", text: "A child dares oppose us?" }, scene: "sneer" },
+                    { type: "close", dialogue: { character: "BS Lord", text: "Raise the tolls higher! Break their spirit!" }, scene: "anger" },
+                    { type: "close", dialogue: { character: "Greedy Bank", text: "Without debt, they are powerless!" }, scene: "grin" }
+                ]
+            },
+            {
+                title: "Page 8 - The Fight for the Commons",
+                panels: [
+                    { type: "daylight", dialogue: { character: "Mira", text: "We will serve ourselves, not the Lords!" }, scene: "building" },
+                    { type: "medium", narration: "One by one, the people abandoned the Lords' blocks.", scene: "exodus" },
+                    { type: "interior", dialogue: { character: "BS Lord", text: "Where... are my tenants?" }, scene: "empty" }
+                ]
+            },
+            {
+                title: "Page 9 - Collapse of the Villains",
+                panels: [
+                    { type: "interior", dialogue: { character: "Greedy Bank", text: "Our debts... worthless!" }, scene: "banker-panic" },
+                    { type: "medium", sfx: "RIP! CRASH!", scene: "lords-fighting" },
+                    { type: "wide", narration: "The fortress of collusion crumbled from within.", scene: "chancellor-alone" }
+                ]
+            },
+            {
+                title: "Page 10 - The Keeper of the Commons",
+                panels: [
+                    { type: "wide", narration: "The Guild restored light, water, and roads for all.", scene: "city-restored" },
+                    { type: "medium", dialogue: { character: "Mira", text: "Water is life, light is hope, and roads are freedom. These belong to the people, forevermore." }, scene: "mira-hill" },
+                    { type: "close", narration: "And thus, she became The Keeper of the Commons.", scene: "mira-final" }
+                ]
+            }
+        ];
+        
+        function changePage(direction) {
+            const newPage = currentPage + direction;
+            if (newPage >= 0 && newPage < pages.length) {
+                currentPage = newPage;
+                renderPage();
+            }
+        }
+        
+        function goToPage(pageIndex) {
+            currentPage = pageIndex;
+            renderPage();
+        }
+        
+        function getArcName(pageIndex) {
+            if (pageIndex < 1) return "Arc 1: Innocence";
+            if (pageIndex < 4) return "Arc 2: Corruption Begins";
+            if (pageIndex < 8) return "Arc 3: The Collusion Tightens";
+            if (pageIndex < 9) return "Arc 4-5: Hero vs Villains";
+            return "Arc 6: The New Dawn";
+        }
+        
+        function renderPage() {
+            const page = pages[currentPage];
+            document.getElementById('pageTitle').textContent = page.title;
+            document.getElementById('pageNumber').textContent = `Page ${currentPage + 1} of ${pages.length}`;
+            document.getElementById('arcName').textContent = getArcName(currentPage);
+            
+            document.getElementById('prevBtn').disabled = currentPage === 0;
+            document.getElementById('nextBtn').disabled = currentPage === pages.length - 1;
+            
+            const grid = document.getElementById('panelGrid');
+            grid.innerHTML = '';
+            
+            page.panels.forEach(panel => {
+                const panelDiv = document.createElement('div');
+                panelDiv.className = `panel ${panel.type}`;
+                
+                const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                svg.setAttribute('viewBox', '0 0 400 300');
+                svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+                svg.innerHTML = renderScene(panel.scene);
+                panelDiv.appendChild(svg);
+                
+                if (panel.narration) {
+                    const narrationDiv = document.createElement('div');
+                    narrationDiv.className = 'narration';
+                    narrationDiv.textContent = panel.narration;
+                    panelDiv.appendChild(narrationDiv);
+                }
+                
+                if (panel.dialogue && !Array.isArray(panel.dialogue)) {
+                    const dialogueDiv = document.createElement('div');
+                    dialogueDiv.className = 'dialogue bottom';
+                    dialogueDiv.innerHTML = `
+                        <div class="character-name">${panel.dialogue.character}:</div>
+                        <div>${panel.dialogue.text}</div>
+                    `;
+                    panelDiv.appendChild(dialogueDiv);
+                }
+                
+                if (Array.isArray(panel.dialogue)) {
+                    panel.dialogue.forEach((d, i) => {
+                        const dialogueDiv = document.createElement('div');
+                        dialogueDiv.className = i === 0 ? 'dialogue top' : 'dialogue bottom';
+                        dialogueDiv.innerHTML = `
+                            <div class="character-name">${d.character}:</div>
+                            <div>${d.text}</div>
+                        `;
+                        panelDiv.appendChild(dialogueDiv);
+                    });
+                }
+                
+                if (panel.sfx) {
+                    const sfxDiv = document.createElement('div');
+                    sfxDiv.className = 'sfx';
+                    sfxDiv.textContent = panel.sfx;
+                    panelDiv.appendChild(sfxDiv);
+                }
+                
+                grid.appendChild(panelDiv);
+            });
+            
+            renderThumbnails();
+        }
+        
+        function renderThumbnails() {
+            const thumbs = document.getElementById('thumbnails');
+            thumbs.innerHTML = '';
+            
+            pages.forEach((_, index) => {
+                const btn = document.createElement('button');
+                btn.className = `thumb-button ${index === currentPage ? 'active' : ''}`;
+                btn.textContent = index + 1;
+                btn.onclick = () => goToPage(index);
+                thumbs.appendChild(btn);
+            });
+        }
+        
+        function renderScene(scene) {
+            const scenes = {
+                "cityscape": `
+                    <defs><linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" style="stop-color:#87CEEB;stop-opacity:1" />
+                    <stop offset="100%" style="stop-color:#E0F6FF;stop-opacity:1" /></linearGradient></defs>
+                    <rect width="400" height="300" fill="url(#skyGrad)" />
+                    <path d="M 0 200 Q 100 190 200 200 T 400 200 L 400 300 L 0 300 Z" fill="#4A90E2" />
+                    <rect x="50" y="120" width="40" height="80" fill="#8B7355" stroke="#000" stroke-width="2" />
+                    <rect x="120" y="110" width="40" height="90" fill="#8B7355" stroke="#000" stroke-width="2" />
+                    <rect x="200" y="130" width="40" height="70" fill="#8B7355" stroke="#000" stroke-width="2" />
+                    <rect x="280" y="120" width="40" height="80" fill="#8B7355" stroke="#000" stroke-width="2" />
+                    <rect x="340" y="140" width="40" height="60" fill="#8B7355" stroke="#000" stroke-width="2" />
+                    <circle cx="100" cy="180" r="8" fill="#FFD700" stroke="#000" />
+                    <circle cx="250" cy="180" r="8" fill="#FFD700" stroke="#000" />
+                `,
+                "community": `
+                    <rect width="400" height="300" fill="#E8F5E9" />
+                    <ellipse cx="200" cy="180" rx="40" ry="15" fill="#8B7355" stroke="#000" stroke-width="2" />
+                    <rect x="180" y="140" width="40" height="40" fill="#A0826D" stroke="#000" stroke-width="2" />
+                    <ellipse cx="200" cy="140" rx="20" ry="8" fill="#4A90E2" />
+                    <circle cx="80" cy="180" r="15" fill="#FFE0BD" stroke="#000" stroke-width="2" />
+                    <rect x="68" y="195" width="24" height="35" fill="#4A90E2" stroke="#000" stroke-width="2" />
+                    <circle cx="320" cy="180" r="15" fill="#FFE0BD" stroke="#000" stroke-width="2" />
+                    <rect x="308" y="195" width="24" height="35" fill="#4A90E2" stroke="#000" stroke-width="2" />
+                    <circle cx="150" cy="220" r="8" fill="#FFE0BD" stroke="#000" stroke-width="1.5" />
+                    <rect x="145" y="228" width="10" height="20" fill="#FFD700" stroke="#000" stroke-width="1.5" />
+                    <circle cx="250" cy="220" r="8" fill="#FFE0BD" stroke="#000" stroke-width="1.5" />
+                    <rect x="245" y="228" width="10" height="20" fill="#90EE90" stroke="#000" stroke-width="1.5" />
+                `,
+                "mira-child": `
+                    <rect width="400" height="300" fill="#FFF8DC" />
+                    <circle cx="200" cy="150" r="120" fill="#FFE4B5" opacity="0.5" />
+                    <circle cx="120" cy="130" r="20" fill="#FFE0BD" stroke="#000" stroke-width="2" />
+                    <rect x="105" y="150" width="30" height="50" fill="#654321" stroke="#000" stroke-width="2" />
+                    <circle cx="280" cy="130" r="20" fill="#FFE0BD" stroke="#000" stroke-width="2" />
+                    <rect x="265" y="150" width="30" height="50" fill="#4169E1" stroke="#000" stroke-width="2" />
+                    <circle cx="200" cy="160" r="18" fill="#FFE0BD" stroke="#000" stroke-width="2" />
+                    <path d="M 185 155 L 195 145 L 205 145 L 215 155" fill="#4B0082" stroke="#000" stroke-width="1.5" />
+                    <circle cx="193" cy="158" r="4" fill="#000" />
+                    <circle cx="207" cy="158" r="4" fill="#000" />
+                    <circle cx="193" cy="157" r="2" fill="#FFF" />
+                    <circle cx="207" cy="157" r="2" fill="#FFF" />
+                    <path d="M 195 167 Q 200 170 205 167" stroke="#000" stroke-width="1.5" fill="none" />
+                    <rect x="185" y="178" width="30" height="45" fill="#FF69B4" stroke="#000" stroke-width="2" />
+                    <ellipse cx="170" cy="200" rx="12" ry="8" fill="#D2691E" stroke="#000" stroke-width="1.5" />
+                `,
+                "council": `
+                    <rect width="400" height="300" fill="#2C1810" />
+                    <rect x="50" y="40" width="300" height="200" fill="#4A3428" stroke="#000" stroke-width="2" />
+                    <rect x="100" y="180" width="200" height="15" fill="#654321" stroke="#000" stroke-width="2" />
+                    <circle cx="200" cy="120" r="25" fill="#FFE0BD" stroke="#000" stroke-width="2" />
+                    <path d="M 180 110 L 190 95 L 210 95 L 220 110" fill="#C0C0C0" stroke="#000" stroke-width="1.5" />
+                    <circle cx="192" cy="118" r="3" fill="#000" />
+                    <circle cx="208" cy="118" r="3" fill="#000" />
+                    <path d="M 195 128 Q 200 125 205 128" stroke="#000" stroke-width="2" fill="none" />
+                    <rect x="175" y="145" width="50" height="35" fill="#800020" stroke="#000" stroke-width="2" />
+                    <circle cx="120" cy="160" r="15" fill="#666" opacity="0.7" />
+                    <circle cx="280" cy="160" r="15" fill="#666" opacity="0.7" />
+                `,
+                "shadows": `
+                    <rect width="400" height="300" fill="#1a1a1a" />
+                    <path d="M 100 100 L 120 80 L 140 100 L 130 200 L 90 200 Z" fill="#000" opacity="0.9" />
+                    <circle cx="120" cy="90" r="15" fill="#000" opacity="0.9" />
+                    <circle cx="115" cy="88" r="4" fill="#FFD700" />
+                    <circle cx="125" cy="88" r="4" fill="#FFD700" />
+                    <path d="M 260 110 L 280 90 L 300 110 L 310 220 L 250 220 Z" fill="#000" opacity="0.9" />
+                    <circle cx="280" cy="100" r="18" fill="#000" opacity="0.9" />
+                    <rect x="270" y="85" width="8" height="8" fill="#FFD700" />
+                    <rect x="280" y="82" width="8" height="11" fill="#FFD700" />
+                    <rect x="290" y="85" width="8" height="8" fill="#FFD700" />
+                `,
+                "exchange": `
+                    <rect width="400" height="300" fill="#3E2723" />
+                    <rect x="50" y="150" width="300" height="100" fill="#654321" stroke="#000" stroke-width="2" />
+                    <rect x="120" y="170" width="80" height="60" fill="#F5DEB3" stroke="#000" stroke-width="2" />
+                    <line x1="130" y1="180" x2="190" y2="180" stroke="#000" />
+                    <line x1="130" y1="190" x2="190" y2="190" stroke="#000" />
+                    <line x1="130" y1="200" x2="190" y2="200" stroke="#000" />
+                    <circle cx="240" cy="180" r="12" fill="#FFD700" stroke="#000" stroke-width="2" />
+                    <circle cx="260" cy="185" r="12" fill="#FFD700" stroke="#000" stroke-width="2" />
+                    <circle cx="250" cy="200" r="12" fill="#FFD700" stroke="#000" stroke-width="2" />
+                `,
+                "proclamation": `
+                    <rect width="400" height="300" fill="#87CEEB" />
+                    <rect x="0" y="200" width="400" height="100" fill="#8FBC8F" />
+                    <circle cx="200" cy="120" r="30" fill="#FFE0BD" stroke="#000" stroke-width="3" />
+                    <path d="M 180 105 L 190 90 L 210 90 L 220 105" fill="#C4A000" stroke="#000" stroke-width="2" />
+                    <circle cx="190" cy="118" r="4" fill="#000" />
+                    <circle cx="210" cy="118" r="4" fill="#000" />
+                    <rect x="170" y="150" width="60" height="50" fill="#8B008B" stroke="#000" stroke-width="2" />
+                    <circle cx="185" cy="95" r="5" fill="#FFD700" stroke="#000" />
+                    <circle cx="195" cy="95" r="5" fill="#FFD700" stroke="#000" />
+                    <circle cx="205" cy="95" r="5" fill="#FFD700" stroke="#000" />
+                    <circle cx="215" cy="95" r="5" fill="#FFD700" stroke="#000" />
+                    <rect x="240" y="140" width="40" height="60" fill="#F5DEB3" stroke="#000" stroke-width="2" />
+                `,
+                "tolls": `
+                    <rect width="400" height="300" fill="#D3D3D3" />
+                    <ellipse cx="150" cy="150" rx="35" ry="12" fill="#8B7355" stroke="#000" stroke-width="2" />
+                    <rect x="135" y="120" width="30" height="30" fill="#A0826D" stroke="#000" stroke-width="2" />
+                    <rect x="140" y="135" width="20" height="18" fill="#C0C0C0" stroke="#000" stroke-width="2" />
+                    <path d="M 145 135 L 145 125 A 5 5 0 0 1 155 125 L 155 135" stroke="#000" stroke-width="3" fill="none" />
+                    <circle cx="270" cy="140" r="20" fill="#FFD700" stroke="#000" stroke-width="2" />
+                    <rect x="265" y="130" width="10" height="5" fill="#000" />
+                    <rect x="50" y="200" width="300" height="80" fill="#8B4513" stroke="#000" stroke-width="2" />
+                    <rect x="180" y="220" width="40" height="50" fill="#FFD700" stroke="#000" stroke-width="2" />
+                `,
+                "mira-fear": `
+                    <rect width="400" height="300" fill="#1a1a2e" />
+                    <circle cx="200" cy="150" r="100" fill="#2e2e4e" opacity="0.5" />
+                    <circle cx="170" cy="130" r="18" fill="#FFE0BD" stroke="#000" stroke-width="2" />
+                    <rect x="158" y="148" width="24" height="40" fill="#4169E1" stroke="#000" stroke-width="2" />
+                    <circle cx="220" cy="145" r="15" fill="#FFE0BD" stroke="#000" stroke-width="2" />
+                    <path d="M 208 140 L 216 130 L 224 130 L 232 140" fill="#4B0082" stroke="#000" stroke-width="1.5" />
+                    <ellipse cx="214" cy="143" rx="4" ry="5" fill="#000" />
+                    <ellipse cx="226" cy="143" rx="4" ry="5" fill="#000" />
+                    <rect x="208" y="160" width="24" height="35" fill="#FF69B4" stroke="#000" stroke-width="2" />
+                    <rect x="50" y="50" width="8" height="200" fill="#000" opacity="0.5" />
+                    <rect x="100" y="50" width="8" height="200" fill="#000" opacity="0.5" />
+                    <rect x="290" y="50" width="8" height="200" fill="#000" opacity="0.5" />
+                    <rect x="340" y="50" width="8" height="200" fill="#000" opacity="0.5" />
+                `,
+                "meeting": `
+                    <rect width="400" height="300" fill="#0a0a0a" />
+                    <circle cx="200" cy="80" r="12" fill="#FFD700" stroke="#000" />
+                    <ellipse cx="200" cy="180" rx="120" ry="40" fill="#654321" stroke="#000" stroke-width="3" />
+                    <circle cx="120" cy="160" r="22" fill="#FFE0BD" stroke="#000" stroke-width="2" />
+                    <rect x="102" y="182" width="36" height="30" fill="#800020" stroke="#000" stroke-width="2" />
+                    <circle cx="280" cy="160" r="22" fill="#FFE0BD" stroke="#000" stroke-width="2" />
+                    <rect x="262" y="182" width="36" height="30" fill="#8B008B" stroke="#000" stroke-width="2" />
+                    <circle cx="200" cy="150" r="24" fill="#FFE0BD" stroke="#000" stroke-width="2" />
+                    <rect x="182" y="174" width="36" height="30" fill="#1a1a1a" stroke="#000" stroke-width="2" />
+                    <rect x="180" y="190" width="40" height="20" fill="#F5DEB3" stroke="#000" stroke-width="1" />
+                    <circle cx="150" cy="195" r="8" fill="#FFD700" stroke="#000" stroke-width="1.5" />
+                    <circle cx="240" cy="195" r="8" fill="#FFD700" stroke="#000" stroke-width="1.5" />
+                `,
+                "goblet": `
+                    <rect width="400" height="300" fill="#1a0a0a" />
+                    <ellipse cx="200" cy="100" rx="30" ry="10" fill="#FFD700" stroke="#000" stroke-width="2" />
+                    <path d="M 170 100 L 180 160 L 220 160 L 230 100" fill="#FFD700" stroke="#000" stroke-width="2" />
+                    <rect x="195" y="160" width="10" height="30" fill="#C4A000" stroke="#000" stroke-width="2" />
+                    <ellipse cx="200" cy="120" rx="25" ry="8" fill="#8B0000" />
+                    <rect x="100" y="180" width="80" height="40" fill="#8B008B" stroke="#000" stroke-width="2" />
+                    <circle cx="250" cy="200" r="10" fill="#FFD700" stroke="#000" stroke-width="2" />
+                    <circle cx="270" cy="220" r="8" fill="#FFD700" stroke="#000" stroke-width="2" />
+                    <circle cx="290" cy="210" r="9" fill="#FFD700" stroke="#000" stroke-width="2" />
+                `,
+                "banker": `
+                    <rect width="400" height="300" fill="#000000" />
+                    <circle cx="200" cy="140" r="50" fill="#FFE0BD" stroke="#000" stroke-width="3" />
+                    <ellipse cx="180" cy="135" rx="15" ry="18" fill="#000" />
+                    <circle cx="180" cy="135" r="8" fill="#FFD700" stroke="#000" stroke-width="2" />
+                    <text x="180" y="140" font-size="10" font-weight="bold" text-anchor="middle">$</text>
+                    <ellipse cx="220" cy="135" rx="15" ry="18" fill="#000" />
+                    <circle cx="220" cy="135" r="8" fill="#FFD700" stroke="#000" stroke-width="2" />
+                    <text x="220" y="140" font-size="10" font-weight="bold" text-anchor="middle">$</text>
+                    <path d="M 170 165 L 172 175 L 175 165 L 178 175 L 182 165 L 186 175 L 190 165 L 194 175 L 198 165 L 202 175 L 206 165 L 210 175 L 214 165 L 218 175 L 222 165 L 226 175 L 230 165" stroke="#C0C0C0" stroke-width="3" fill="none" />
+                    <rect x="150" y="190" width="100" height="50" fill="#000000" stroke="#C0C0C0" stroke-width="2" />
+                `,
+                "monster": `
+                    <rect width="400" height="300" fill="#0a0000" />
+                    <rect x="60" y="220" width="30" height="80" fill="#1a1a1a" stroke="#000" />
+                    <rect x="120" y="215" width="30" height="85" fill="#1a1a1a" stroke="#000" />
+                    <rect x="180" y="220" width="30" height="80" fill="#1a1a1a" stroke="#000" />
+                    <rect x="240" y="215" width="30" height="85" fill="#1a1a1a" stroke="#000" />
+                    <path d="M 50 100 Q 100 50 150 80 Q 180 60 200 50 Q 220 60 250 80 Q 300 50 350 100 L 360 200 Q 300 220 200 240 Q 100 220 40 200 Z" fill="#000" opacity="0.9" stroke="#4a0e0e" stroke-width="4" />
+                    <ellipse cx="120" cy="120" rx="12" ry="15" fill="#DC143C" opacity="0.8" />
+                    <ellipse cx="145" cy="120" rx="12" ry="15" fill="#DC143C" opacity="0.8" />
+                    <ellipse cx="200" cy="100" rx="12" ry="15" fill="#FFD700" opacity="0.8" />
+                    <ellipse cx="225" cy="100" rx="12" ry="15" fill="#FFD700" opacity="0.8" />
+                    <ellipse cx="270" cy="120" rx="12" ry="15" fill="#8B008B" opacity="0.8" />
+                    <ellipse cx="295" cy="120" rx="12" ry="15" fill="#8B008B" opacity="0.8" />
+                `,
+                "crowded": `
+                    <rect width="400" height="300" fill="#606060" />
+                    <rect x="100" y="30" width="200" height="240" fill="#8B7355" stroke="#000" stroke-width="3" />
+                    <rect x="110" y="40" width="18" height="15" fill="#FFD700" stroke="#000" />
+                    <rect x="132" y="40" width="18" height="15" fill="#FFD700" stroke="#000" />
+                    <rect x="154" y="40" width="18" height="15" fill="#FFD700" stroke="#000" />
+                    <rect x="176" y="40" width="18" height="15" fill="#FFD700" stroke="#000" />
+                    <rect x="198" y="40" width="18" height="15" fill="#FFD700" stroke="#000" />
+                    <rect x="220" y="40" width="18" height="15" fill="#FFD700" stroke="#000" />
+                    <rect x="242" y="40" width="18" height="15" fill="#FFD700" stroke="#000" />
+                    <rect x="264" y="40" width="18" height="15" fill="#FFD700" stroke="#000" />
+                    <rect x="110" y="59" width="18" height="15" fill="#FFD700" stroke="#000" />
+                    <rect x="132" y="59" width="18" height="15" fill="#FFD700" stroke="#000" />
+                    <rect x="154" y="59" width="18" height="15" fill="#FFD700" stroke="#000" />
+                    <rect x="176" y="59" width="18" height="15" fill="#FFD700" stroke="#000" />
+                    <rect x="198" y="59" width="18" height="15" fill="#FFD700" stroke="#000" />
+                    <rect x="220" y="59" width="18" height="15" fill="#FFD700" stroke="#000" />
+                    <rect x="242" y="59" width="18" height="15" fill="#FFD700" stroke="#000" />
+                    <rect x="264" y="59" width="18" height="15" fill="#FFD700" stroke="#000" />
+                `,
+                "signs": `
+                    <rect width="400" height="300" fill="#A9A9A9" />
+                    <rect x="50" y="60" width="100" height="60" fill="#F5DEB3" stroke="#000" stroke-width="3" />
+                    <text x="100" y="85" font-size="14" font-weight="bold" text-anchor="middle">WATER</text>
+                    <text x="100" y="105" font-size="20" font-weight="bold" text-anchor="middle" fill="#DC143C">5 COINS</text>
+                    <rect x="250" y="60" width="100" height="60" fill="#F5DEB3" stroke="#000" stroke-width="3" />
+                    <text x="300" y="85" font-size="14" font-weight="bold" text-anchor="middle">LIGHT</text>
+                    <text x="300" y="105" font-size="20" font-weight="bold" text-anchor="middle" fill="#DC143C">3 COINS</text>
+                    <rect x="150" y="160" width="100" height="60" fill="#F5DEB3" stroke="#000" stroke-width="3" />
+                    <text x="200" y="185" font-size="14" font-weight="bold" text-anchor="middle">ROAD</text>
+                    <text x="200" y="205" font-size="20" font-weight="bold" text-anchor="middle" fill="#DC143C">7 COINS</text>
+                    <circle cx="80" cy="240" r="10" fill="#FFD700" stroke="#000" stroke-width="2" />
+                    <circle cx="180" cy="250" r="10" fill="#FFD700" stroke="#000" stroke-width="2" />
+                    <circle cx="300" cy="255" r="10" fill="#FFD700" stroke="#000" stroke-width="2" />
+                `,
+                "eviction": `
+                    <rect width="400" height="300" fill="#696969" />
+                    <rect x="250" y="80" width="120" height="100" fill="#8B7355" stroke="#000" stroke-width="2" />
+                    <rect x="280" y="120" width="30" height="40" fill="#654321" stroke="#000" stroke-width="2" />
+                    <polygon points="310,80 250,50 370,50" fill="#8B4513" stroke="#000" stroke-width="2" />
+                    <circle cx="100" cy="160" r="20" fill="#FFE0BD" stroke="#000" stroke-width="2" />
+                    <rect x="85" y="180" width="30" height="50" fill="#4A4A4A" stroke="#000" stroke-width="2" />
+                    <rect x="70" y="190" width="20" height="25" fill="#8B4513" stroke="#000" stroke-width="2" />
+                    <circle cx="150" cy="165" r="18" fill="#FFE0BD" stroke="#000" stroke-width="2" />
+                    <rect x="138" y="183" width="24" height="45" fill="#4169E1" stroke="#000" stroke-width="2" />
+                    <circle cx="185" cy="175" r="15" fill="#FFE0BD" stroke="#000" stroke-width="2" />
+                    <ellipse cx="179" cy="173" rx="4" ry="5" fill="#000" />
+                    <ellipse cx="191" cy="173" rx="4" ry="5" fill="#000" />
+                    <path d="M 179 178 L 177 185" stroke="#4A90E2" stroke-width="2" />
+                    <path d="M 191 178 L 189 185" stroke="#4A90E2" stroke-width="2" />
+                    <rect x="173" y="190" width="24" height="38" fill="#FF69B4" stroke="#000" stroke-width="2" />
+                    <circle cx="320" cy="190" r="18" fill="#FFE0BD" stroke="#000" stroke-width="2" />
+                    <rect x="306" y="208" width="28" height="40" fill="#8B008B" stroke="#000" stroke-width="2" />
+                `,
+                "study": `
+                    <rect width="400" height="300" fill="#1a1a2e" />
+                    <rect x="50" y="50" width="300" height="200" fill="#2e2e4e" stroke="#000" stroke-width="2" />
+                    <rect x="280" y="80" width="50" height="60" fill="#000033" stroke="#654321" stroke-width="3" />
+                    <circle cx="295" cy="100" r="8" fill="#FFFACD" opacity="0.8" />
+                    <rect x="120" y="180" width="160" height="15" fill="#654321" stroke="#000" stroke-width="2" />
+                    <rect x="135" y="160" width="20" height="30" fill="#F5DEB3" stroke="#000" />
+                    <rect x="165" y="155" width="20" height="35" fill="#F5DEB3" stroke="#000" />
+                    <rect x="200" y="158" width="20" height="32" fill="#F5DEB3" stroke="#000" />
+                    <rect x="235" y="162" width="20" height="28" fill="#F5DEB3" stroke="#000" />
+                    <rect x="258" y="168" width="8" height="20" fill="#FFFACD" stroke="#000" />
+                    <path d="M 262 165 L 260 158 L 262 160 L 264 158 Z" fill="#FFA500" />
+                    <circle cx="262" cy="160" r="25" fill="#FFA500" opacity="0.2" />
+                    <circle cx="200" cy="140" r="22" fill="#FFE0BD" stroke="#000" stroke-width="2" />
+                    <path d="M 185 130 L 195 118 L 205 118 L 215 130" fill="#4B0082" stroke="#000" stroke-width="1.5" />
+                    <ellipse cx="193" cy="138" rx="4" ry="5" fill="#000" />
+                    <ellipse cx="207" cy="138" rx="4" ry="5" fill="#000" />
+                    <circle cx="193" cy="137" r="2" fill="#FFA500" />
+                    <circle cx="207" cy="137" r="2" fill="#FFA500" />
+                    <rect x="178" y="162" width="44" height="30" fill="#4A4A4A" stroke="#000" stroke-width="2" />
+                `,
+                "gathering": `
+                    <rect width="400" height="300" fill="#D4E4BC" />
+                    <circle cx="80" cy="100" r="16" fill="#FFE0BD" stroke="#000" stroke-width="2" />
+                    <rect x="68" y="116" width="24" height="35" fill="#8B4513" stroke="#000" stroke-width="2" />
+                    <circle cx="200" cy="110" r="18" fill="#FFE0BD" stroke="#000" stroke-width="2" />
+                    <rect x="186" y="128" width="28" height="40" fill="#4A4A4A" stroke="#000" stroke-width="2" />
+                    <circle cx="310" cy="105" r="17" fill="#FFE0BD" stroke="#000" stroke-width="2" />
+                    <rect x="297" y="122" width="26" height="38" fill="#654321" stroke="#000" stroke-width="2" />
+                    <circle cx="200" cy="200" r="20" fill="#FFE0BD" stroke="#000" stroke-width="2" />
+                    <path d="M 185 195 L 195 183 L 205 183 L 215 195" fill="#4B0082" stroke="#000" stroke-width="1.5" />
+                    <circle cx="193" cy="198" r="4" fill="#000" />
+                    <circle cx="207" cy="198" r="4" fill="#000" />
+                    <rect x="182" y="220" width="36" height="45" fill="#4A4A4A" stroke="#000" stroke-width="2" />
+                    <path d="M 96 125 L 182 210" stroke="#4A90E2" stroke-width="3" opacity="0.5" />
+                    <path d="M 214 130 L 200 190" stroke="#4A90E2" stroke-width="3" opacity="0.5" />
+                    <path d="M 297 130 L 218 205" stroke="#4A90E2" stroke-width="3" opacity="0.5" />
+                `,
+                "rally": `
+                    <rect width="400" height="300" fill="#87CEEB" />
+                    <rect x="0" y="200" width="400" height="100" fill="#8FBC8F" />
+                    <circle cx="50" cy="220" r="12" fill="#FFE0BD" stroke="#000" stroke-width="1.5" />
+                    <rect x="40" y="232" width="20" height="30" fill="#4A4A4A" stroke="#000" stroke-width="1.5" />
+                    <circle cx="80" cy="220" r="12" fill="#FFE0BD" stroke="#000" stroke-width="1.5" />
+                    <rect x="70" y="232" width="20" height="30" fill="#4169E1" stroke="#000" stroke-width="1.5" />
+                    <circle cx="320" cy="220" r="12" fill="#FFE0BD" stroke="#000" stroke-width="1.5" />
+                    <rect x="310" y="232" width="20" height="30" fill="#654321" stroke="#000" stroke-width="1.5" />
+                    <circle cx="350" cy="220" r="12" fill="#FFE0BD" stroke="#000" stroke-width="1.5" />
+                    <rect x="340" y="232" width="20" height="30" fill="#8B4513" stroke="#000" stroke-width="1.5" />
+                    <rect x="180" y="180" width="40" height="20" fill="#8B7355" stroke="#000" stroke-width="2" />
+                    <circle cx="200" cy="140" r="22" fill="#FFE0BD" stroke="#000" stroke-width="2" />
+                    <path d="M 185 133 L 195 121 L 205 121 L 215 133" fill="#4B0082" stroke="#000" stroke-width="1.5" />
+                    <ellipse cx="193" cy="138" rx="4" ry="6" fill="#000" />
+                    <ellipse cx="207" cy="138" rx="4" ry="6" fill="#000" />
+                    <circle cx="193" cy="137" r="2" fill="#FFF" />
+                    <circle cx="207" cy="137" r="2" fill="#FFF" />
+                    <rect x="178" y="162" width="44" height="18" fill="#4A4A4A" stroke="#000" stroke-width="2" />
+                    <path d="M 165 165 L 160 200 L 175 205 L 178 170 Z" fill="#2F4F4F" stroke="#000" stroke-width="2" />
+                    <path d="M 235 165 L 240 200 L 225 205 L 222 170 Z" fill="#2F4F4F" stroke="#000" stroke-width="2" />
+                    <ellipse cx="245" cy="120" rx="10" ry="12" fill="#FFE0BD" stroke="#000" stroke-width="2" />
+                `,
+                "sneer": `
+                    <rect width="400" height="300" fill="#2C1810" />
+                    <rect x="50" y="150" width="300" height="120" fill="#4A3428" stroke="#000" stroke-width="2" />
+                    <rect x="80" y="180" width="240" height="10" fill="#654321" stroke="#000" stroke-width="2" />
+                    <circle cx="200" cy="210" r="28" fill="#FFE0BD" stroke="#000" stroke-width="2" />
+                    <path d="M 180 200 L 190 185 L 210 185 L 220 200" fill="#C0C0C0" stroke="#000" stroke-width="1.5" />
+                    <ellipse cx="190" cy="208" rx="4" ry="5" fill="#000" />
+                    <ellipse cx="210" cy="208" rx="4" ry="5" fill="#000" />
+                    <path d="M 185 220 Q 195 215 205 220 Q 210 222 215 220" stroke="#000" stroke-width="2" fill="none" />
+                    <rect x="172" y="238" width="56" height="32" fill="#800020" stroke="#000" stroke-width="2" />
+                    <rect x="70" y="100" width="30" height="50" fill="#1a1a1a" opacity="0.4" />
+                    <rect x="130" y="95" width="30" height="55" fill="#1a1a1a" opacity="0.4" />
+                `,
+                "anger": `
+                    <rect width="400" height="300" fill="#4a0e0e" />
+                    <circle cx="120" cy="130" r="30" fill="#FFE0BD" stroke="#000" stroke-width="2" />
+                    <ellipse cx="110" cy="128" rx="5" ry="6" fill="#DC143C" />
+                    <ellipse cx="130" cy="128" rx="5" ry="6" fill="#DC143C" />
+                    <line x1="100" y1="120" x2="115" y2="125" stroke="#000" stroke-width="3" />
+                    <line x1="140" y1="120" x2="125" y2="125" stroke="#000" stroke-width="3" />
+                    <path d="M 110 142 L 130 142" stroke="#000" stroke-width="3" />
+                    <rect x="95" y="160" width="50" height="40" fill="#8B008B" stroke="#000" stroke-width="2" />
+                    <circle cx="280" cy="140" r="32" fill="#FFE0BD" stroke="#000" stroke-width="2" />
+                    <ellipse cx="268" cy="138" rx="5" ry="6" fill="#DC143C" />
+                    <ellipse cx="292" cy="138" rx="5" ry="6" fill="#DC143C" />
+                    <rect x="256" y="172" width="48" height="38" fill="#4B0082" stroke="#000" stroke-width="2" />
+                    <rect x="50" y="220" width="60" height="40" fill="#F5DEB3" stroke="#000" stroke-width="2" />
+                    <text x="80" y="245" font-size="12" font-weight="bold" text-anchor="middle" fill="#DC143C">TOLL UP!</text>
+                `,
+                "grin": `
+                    <rect width="400" height="300" fill="#000000" />
+                    <circle cx="200" cy="150" r="65" fill="#FFE0BD" stroke="#000" stroke-width="3" />
+                    <ellipse cx="170" cy="140" rx="20" ry="25" fill="#000" />
+                    <circle cx="170" cy="140" r="12" fill="#FFD700" stroke="#000" stroke-width="2" />
+                    <text x="170" y="147" font-size="14" font-weight="bold" text-anchor="middle">$</text>
+                    <ellipse cx="230" cy="140" rx="20" ry="25" fill="#000" />
+                    <circle cx="230" cy="140" r="12" fill="#FFD700" stroke="#000" stroke-width="2" />
+                    <text x="230" y="147" font-size="14" font-weight="bold" text-anchor="middle">$</text>
+                    <path d="M 155 180 L 158 195 L 162 180 L 166 195 L 172 180 L 178 195 L 185 180 L 192 195 L 200 180 L 208 195 L 215 180 L 222 195 L 228 180 L 234 195 L 238 180 L 242 195 L 245 180" stroke="#C0C0C0" stroke-width="4" fill="none" />
+                `,
+                "building": `
+                    <rect width="400" height="300" fill="#87CEEB" />
+                    <circle cx="350" cy="50" r="30" fill="#FFD700" />
+                    <rect x="0" y="180" width="400" height="120" fill="#8FBC8F" />
+                    <ellipse cx="150" cy="200" rx="35" ry="12" fill="#8B7355" stroke="#000" stroke-width="2" />
+                    <rect x="135" y="170" width="30" height="30" fill="#A0826D" stroke="#000" stroke-width="2" />
+                    <circle cx="110" cy="190" r="15" fill="#FFE0BD" stroke="#000" stroke-width="2" />
+                    <rect x="100" y="205" width="20" height="30" fill="#8B4513" stroke="#000" stroke-width="2" />
+                    <circle cx="250" cy="160" r="10" fill="#FFD700" stroke="#000" />
+                    <circle cx="230" cy="200" r="14" fill="#FFE0BD" stroke="#000" stroke-width="2" />
+                    <rect x="220" y="214" width="20" height="28" fill="#4169E1" stroke="#000" stroke-width="2" />
+                    <circle cx="300" cy="170" r="18" fill="#FFE0BD" stroke="#000" stroke-width="2" />
+                    <rect x="285" y="188" width="30" height="35" fill="#2F4F4F" stroke="#000" stroke-width="2" />
+                `,
+                "exodus": `
+                    <rect width="400" height="300" fill="#D3D3D3" />
+                    <rect x="50" y="80" width="120" height="120" fill="#4A4A4A" stroke="#000" stroke-width="2" />
+                    <rect x="230" y="90" width="120" height="110" fill="#4A4A4A" stroke="#000" stroke-width="2" />
+                    <rect x="60" y="100" width="15" height="15" fill="#000" stroke="#666" />
+                    <rect x="85" y="100" width="15" height="15" fill="#000" stroke="#666" />
+                    <rect x="110" y="100" width="15" height="15" fill="#000" stroke="#666" />
+                    <rect x="0" y="220" width="400" height="80" fill="#8FBC8F" />
+                    <circle cx="100" cy="240" r="12" fill="#FFE0BD" stroke="#000" stroke-width="1.5" />
+                    <rect x="90" y="252" width="20" height="28" fill="#4169E1" stroke="#000" stroke-width="1.5" />
+                    <circle cx="180" cy="245" r="12" fill="#FFE0BD" stroke="#000" stroke-width="1.5" />
+                    <rect x="170" y="257" width="20" height="28" fill="#8B4513" stroke="#000" stroke-width="1.5" />
+                    <circle cx="260" cy="242" r="12" fill="#FFE0BD" stroke="#000" stroke-width="1.5" />
+                    <rect x="250" y="254" width="20" height="28" fill="#FF69B4" stroke="#000" stroke-width="1.5" />
+                `,
+                "empty": `
+                    <rect width="400" height="300" fill="#2e2e2e" />
+                    <rect x="50" y="50" width="300" height="200" fill="#4a4a4a" stroke="#000" stroke-width="2" />
+                    <rect x="80" y="180" width="240" height="20" fill="#654321" stroke="#000" stroke-width="2" />
+                    <rect x="150" y="100" width="100" height="80" fill="#8B7355" stroke="#000" stroke-width="3" />
+                    <rect x="160" y="110" width="80" height="60" fill="#1a1a1a" />
+                    <path d="M 160 110 L 200 130 L 240 110 M 170 110 L 200 125 L 230 110" stroke="#C0C0C0" opacity="0.6" />
+                    <rect x="250" y="210" width="60" height="35" fill="#F5DEB3" stroke="#000" stroke-width="2" transform="rotate(-15 280 227)" />
+                    <circle cx="300" cy="220" r="14" fill="#FFE0BD" stroke="#000" stroke-width="2" />
+                    <ellipse cx="295" cy="218" rx="3" ry="4" fill="#000" />
+                    <ellipse cx="305" cy="218" rx="3" ry="4" fill="#000" />
+                    <rect x="290" y="234" width="20" height="25" fill="#8B008B" stroke="#000" stroke-width="2" />
+                `,
+                "banker-panic": `
+                    <rect width="400" height="300" fill="#1a0a0a" />
+                    <circle cx="200" cy="140" r="35" fill="#FFE0BD" stroke="#000" stroke-width="2" />
+                    <ellipse cx="185" cy="135" rx="10" ry="12" fill="#FFF" stroke="#000" stroke-width="2" />
+                    <circle cx="185" cy="135" r="6" fill="#000" />
+                    <ellipse cx="215" cy="135" rx="10" ry="12" fill="#FFF" stroke="#000" stroke-width="2" />
+                    <circle cx="215" cy="135" r="6" fill="#000" />
+                    <ellipse cx="200" cy="160" rx="12" ry="18" fill="#1a1a1a" stroke="#000" stroke-width="2" />
+                    <ellipse cx="170" cy="145" rx="3" ry="5" fill="#4A90E2" />
+                    <ellipse cx="230" cy="145" rx="3" ry="5" fill="#4A90E2" />
+                    <rect x="170" y="175" width="60" height="50" fill="#000" stroke="#C0C0C0" stroke-width="2" />
+                    <rect x="120" y="200" width="50" height="60" fill="#654321" stroke="#000" stroke-width="3" />
+                `,
+                "lords-fighting": `
+                    <rect width="400" height="300" fill="#2e1810" />
+                    <circle cx="120" cy="140" r="28" fill="#FFE0BD" stroke="#000" stroke-width="2" />
+                    <ellipse cx="110" cy="138" rx="5" ry="6" fill="#DC143C" />
+                    <ellipse cx="130" cy="138" rx="5" ry="6" fill="#DC143C" />
+                    <rect x="96" y="168" width="48" height="45" fill="#8B008B" stroke="#000" stroke-width="2" />
+                    <rect x="150" y="190" width="100" height="60" fill="#F5DEB3" stroke="#000" stroke-width="2" />
+                    <text x="200" y="225" font-size="14" font-weight="bold" text-anchor="middle">DEED</text>
+                    <circle cx="280" cy="145" r="30" fill="#FFE0BD" stroke="#000" stroke-width="2" />
+                    <ellipse cx="270" cy="143" rx="5" ry="6" fill="#DC143C" />
+                    <ellipse cx="290" cy="143" rx="5" ry="6" fill="#DC143C" />
+                    <rect x="256" y="175" width="48" height="45" fill="#4B0082" stroke="#000" stroke-width="2" />
+                    <circle cx="180" cy="270" r="8" fill="#FFD700" stroke="#000" stroke-width="1.5" />
+                    <circle cx="210" cy="275" r="8" fill="#FFD700" stroke="#000" stroke-width="1.5" />
+                `,
+                "chancellor-alone": `
+                    <rect width="400" height="300" fill="#0a0a0a" />
+                    <rect x="50" y="40" width="300" height="220" fill="#2e1a10" stroke="#000" stroke-width="2" />
+                    <rect x="80" y="60" width="20" height="180" fill="#4a3428" stroke="#000" stroke-width="2" />
+                    <rect x="300" y="60" width="20" height="180" fill="#4a3428" stroke="#000" stroke-width="2" />
+                    <rect x="170" y="120" width="60" height="80" fill="#654321" stroke="#000" stroke-width="2" />
+                    <polygon points="200,120 170,100 230,100" fill="#8B4513" stroke="#000" stroke-width="2" />
+                    <circle cx="200" cy="220" r="20" fill="#FFE0BD" stroke="#000" stroke-width="2" />
+                    <ellipse cx="193" cy="218" rx="3" ry="4" fill="#000" />
+                    <ellipse cx="207" cy="218" rx="3" ry="4" fill="#000" />
+                    <path d="M 195 228 Q 200 226 205 228" stroke="#000" stroke-width="1.5" fill="none" />
+                    <rect x="185" y="240" width="30" height="35" fill="#800020" stroke="#000" stroke-width="2" />
+                    <circle cx="120" cy="250" r="10" fill="#FFD700" stroke="#000" stroke-width="2" opacity="0.5" />
+                    <circle cx="270" cy="265" r="10" fill="#FFD700" stroke="#000" stroke-width="2" opacity="0.5" />
+                `,
+                "city-restored": `
+                    <defs><linearGradient id="hopefulSky" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" style="stop-color:#FFD700;stop-opacity:0.6" />
+                    <stop offset="50%" style="stop-color:#87CEEB;stop-opacity:1" />
+                    <stop offset="100%" style="stop-color:#E0F6FF;stop-opacity:1" /></linearGradient></defs>
+                    <rect width="400" height="300" fill="url(#hopefulSky)" />
+                    <path d="M 0 200 Q 100 195 200 200 T 400 200 L 400 300 L 0 300 Z" fill="#4A90E2" />
+                    <rect x="60" y="130" width="40" height="70" fill="#D2B48C" stroke="#000" stroke-width="2" />
+                    <rect x="130" y="122" width="40" height="78" fill="#D2B48C" stroke="#000" stroke-width="2" />
+                    <rect x="210" y="138" width="40" height="62" fill="#D2B48C" stroke="#000" stroke-width="2" />
+                    <rect x="280" y="130" width="40" height="70" fill="#D2B48C" stroke="#000" stroke-width="2" />
+                    <circle cx="80" cy="195" r="10" fill="#FFD700" stroke="#000" />
+                    <circle cx="180" cy="195" r="10" fill="#FFD700" stroke="#000" />
+                    <circle cx="280" cy="195" r="10" fill="#FFD700" stroke="#000" />
+                    <circle cx="100" cy="230" r="8" fill="#FFE0BD" stroke="#000" stroke-width="1.5" />
+                    <rect x="94" y="238" width="12" height="20" fill="#FF69B4" stroke="#000" stroke-width="1.5" />
+                    <circle cx="250" cy="235" r="8" fill="#FFE0BD" stroke="#000" stroke-width="1.5" />
+                    <rect x="244" y="243" width="12" height="20" fill="#90EE90" stroke="#000" stroke-width="1.5" />
+                `,
+                "mira-hill": `
+                    <rect width="400" height="300" fill="#87CEEB" />
+                    <circle cx="350" cy="60" r="40" fill="#FFD700" opacity="0.8" />
+                    <ellipse cx="200" cy="280" rx="180" ry="80" fill="#8FBC8F" stroke="#000" stroke-width="2" />
+                    <rect x="80" y="200" width="20" height="30" fill="#D2B48C" opacity="0.6" />
+                    <rect x="130" y="197" width="20" height="33" fill="#D2B48C" opacity="0.6" />
+                    <rect x="180" y="203" width="20" height="27" fill="#D2B48C" opacity="0.6" />
+                    <rect x="230" y="200" width="20" height="30" fill="#D2B48C" opacity="0.6" />
+                    <circle cx="200" cy="160" r="24" fill="#FFE0BD" stroke="#000" stroke-width="2" />
+                    <path d="M 185 153 L 195 140 L 205 140 L 215 153" fill="#4B0082" stroke="#000" stroke-width="1.5" />
+                    <ellipse cx="193" cy="158" rx="5" ry="6" fill="#000" />
+                    <ellipse cx="207" cy="158" rx="5" ry="6" fill="#000" />
+                    <circle cx="193" cy="157" r="2" fill="#FFD700" />
+                    <circle cx="207" cy="157" r="2" fill="#FFD700" />
+                    <rect x="180" y="184" width="40" height="20" fill="#2F4F4F" stroke="#000" stroke-width="2" />
+                    <path d="M 165 190 L 155 240 L 180 245 L 180 195 Z" fill="#2F4F4F" stroke="#000" stroke-width="2" />
+                    <path d="M 235 190 L 245 240 L 220 245 L 220 195 Z" fill="#2F4F4F" stroke="#000" stroke-width="2" />
+                    <circle cx="150" cy="200" r="10" fill="#FFE0BD" stroke="#000" opacity="0.7" />
+                    <circle cx="250" cy="200" r="10" fill="#FFE0BD" stroke="#000" opacity="0.7" />
+                `,
+                "mira-final": `
+                    <defs><radialGradient id="finalGlow" cx="50%" cy="40%" r="60%">
+                    <stop offset="0%" style="stop-color:#FFD700;stop-opacity:0.8" />
+                    <stop offset="50%" style="stop-color:#FFA500;stop-opacity:0.4" />
+                    <stop offset="100%" style="stop-color:#87CEEB;stop-opacity:0.2" /></radialGradient></defs>
+                    <rect width="400" height="300" fill="url(#finalGlow)" />
+                    <circle cx="200" cy="140" r="40" fill="#FFE0BD" stroke="#000" stroke-width="3" />
+                    <path d="M 175 127 L 190 108 L 210 108 L 225 127" fill="#4B0082" stroke="#000" stroke-width="2" />
+                    <ellipse cx="185" cy="135" rx="8" ry="10" fill="#000" />
+                    <ellipse cx="215" cy="135" rx="8" ry="10" fill="#000" />
+                    <circle cx="185" cy="133" r="4" fill="#FFD700" />
+                    <circle cx="215" cy="133" r="4" fill="#FFD700" />
+                    <circle cx="186" cy="132" r="2" fill="#FFF" />
+                    <circle cx="216" cy="132" r="2" fill="#FFF" />
+                    <path d="M 185 155 Q 200 162 215 155" stroke="#000" stroke-width="3" fill="none" />
+                    <rect x="165" y="180" width="70" height="30" fill="#2F4F4F" stroke="#000" stroke-width="2" />
+                    <path d="M 145 190 L 130 260 L 165 265 L 165 195 Z" fill="#2F4F4F" stroke="#000" stroke-width="2" />
+                    <path d="M 255 190 L 270 260 L 235 265 L 235 195 Z" fill="#2F4F4F" stroke="#000" stroke-width="2" />
+                    <circle cx="200" cy="195" r="18" fill="#FFD700" stroke="#000" stroke-width="2" />
+                    <circle cx="193" cy="195" r="5" fill="#4A90E2" stroke="#000" />
+                    <circle cx="207" cy="192" r="4" fill="#FFA500" stroke="#000" />
+                    <ellipse cx="280" cy="200" rx="25" ry="20" fill="#FFE0BD" stroke="#000" stroke-width="3" />
+                    <line x1="120" y1="100" x2="180" y2="140" stroke="#FFD700" stroke-width="2" opacity="0.3" />
+                    <line x1="280" y1="110" x2="220" y2="140" stroke="#FFD700" stroke-width="2" opacity="0.3" />
+                    <line x1="195" y1="90" x2="200" y2="110" stroke="#FFD700" stroke-width="2" opacity="0.3" />
+                `
+            };
+            
+            return scenes[scene] || '<rect width="400" height="300" fill="#f0f0f0" />';
+        }
+        
+        // Initialize
+        renderPage();
+    </script>
+</body>
+</html>
